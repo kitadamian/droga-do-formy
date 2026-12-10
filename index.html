@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Droga do formy – gra o wizerunku, motywacji i relacjach</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1c2233;--mut:#5b6478;--ac:#3b6cf6;--ac2:#e8eeff;--ok:#1f9d63;--bad:#d64545;--warn:#b7791f;--bd:#dde1ee;--sh:0 2px 10px rgba(20,30,70,.08)}
+html[data-theme=dark]{--bg:#0f1320;--card:#181e30;--tx:#e8ebf5;--mut:#a3adc6;--ac:#7b9dff;--ac2:#232b45;--ok:#4cd694;--bad:#ff7d7d;--warn:#f2c46d;--bd:#2b3452;--sh:0 2px 10px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:10;background:var(--card);border-bottom:1px solid var(--bd);padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top))}
+.hd{max-width:900px;margin:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hd h1{font-size:1.1rem;margin:0;flex:1;min-width:150px}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--bd);background:var(--ac2);color:var(--tx);font-size:1.1rem;cursor:pointer}
+.ib[aria-pressed=false]{opacity:.55}
+.vol{width:80px}
+nav{max-width:900px;margin:10px auto 0;display:flex;gap:6px;overflow-x:auto;padding:0 12px 4px;-webkit-overflow-scrolling:touch}
+nav button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+main{max-width:900px;margin:12px auto;padding:0 12px 40px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--sh)}
+h2{margin:.2em 0 .5em;font-size:1.3rem}h3{margin:.2em 0 .4em;font-size:1.05rem}
+.mut{color:var(--mut)}.small{font-size:.88rem}
+.btn{display:inline-block;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid var(--ac);background:var(--ac);color:#fff;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;text-align:center}
+.btn.sec{background:transparent;color:var(--ac)}
+.opt{display:block;width:100%;text-align:left;min-height:52px;margin:8px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--bd);background:var(--ac2);color:var(--tx);font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--ac)}
+.opt:disabled{cursor:default;opacity:.75}
+.opt.pick{border:2px solid var(--ac);opacity:1}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;margin-bottom:12px}
+@media(min-width:620px){.stats{grid-template-columns:repeat(4,1fr)}}
+.st .lb{display:flex;justify-content:space-between;font-size:.85rem}
+.bar{height:10px;border-radius:8px;background:var(--ac2);overflow:hidden;border:1px solid var(--bd)}
+.bar i{display:block;height:100%;background:var(--ac);width:50%;transition:width .5s}
+.fb{margin-top:10px;padding:12px;border-radius:12px;border-left:5px solid var(--ac);background:var(--ac2)}
+.fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--bad)}.fb.mid{border-color:var(--warn)}
+.tag{display:inline-block;font-size:.78rem;padding:2px 10px;border-radius:999px;background:var(--ac2);border:1px solid var(--bd);margin-bottom:6px}
+.grid{display:grid;gap:10px}
+@media(min-width:700px){.grid.two{grid-template-columns:1fr 1fr}}
+.res{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--card)}
+.res a{color:var(--ac);font-weight:600;word-break:break-word}
+.warnbox{border:2px solid var(--warn);border-radius:12px;padding:12px;background:var(--ac2);margin:10px 0}
+.alert{border:2px solid var(--bad);border-radius:12px;padding:12px;background:var(--ac2);margin:10px 0}
+.circle{width:120px;height:120px;border-radius:50%;background:var(--ac);margin:12px auto;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;transition:transform 4s ease-in-out}
+footer{max-width:900px;margin:0 auto;padding:10px 12px 30px;color:var(--mut);font-size:.88rem;text-align:center}
+footer a{color:var(--ac)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <h1>🧭 Droga do formy</h1>
+  <button class="ib" id="bMusic" aria-pressed="false" title="Muzyka w tle" aria-label="Muzyka w tle: włącz lub wyłącz">🎵</button>
+  <input class="vol" id="vol" type="range" min="0" max="100" value="40" aria-label="Głośność muzyki">
+  <button class="ib" id="bSfx" aria-pressed="true" title="Efekty dźwiękowe" aria-label="Efekty dźwiękowe: włącz lub wyłącz">🔔</button>
+  <button class="ib" id="bTheme" title="Motyw" aria-label="Zmień motyw: auto, jasny, ciemny">🌓</button>
+</div></header>
+<nav role="tablist" aria-label="Sekcje" id="tabs"></nav>
+
+<main>
+<section id="t-game" role="tabpanel"></section>
+<section id="t-help" role="tabpanel" hidden></section>
+<section id="t-dev" role="tabpanel" hidden></section>
+<section id="t-tests" role="tabpanel" hidden></section>
+<section id="t-about" role="tabpanel" hidden></section>
+</main>
+<footer>
+  Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">Damian Kita</a><br>
+  Gra ma charakter edukacyjny i rozrywkowy. Nie jest poradą medyczną, psychologiczną, prawną ani finansową.
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ---------- pamięć ustawień ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('dzf_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('dzf_'+k,JSON.stringify(v))}catch(e){}}};
+const $=s=>document.querySelector(s);
+
+/* ---------- motyw ---------- */
+let themePref=store.get('theme','auto');
+const mq=window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){const dark=themePref==='dark'||(themePref==='auto'&&mq.matches);document.documentElement.dataset.theme=dark?'dark':'light';$('#bTheme').textContent=themePref==='auto'?'🌓':(themePref==='dark'?'🌙':'☀️');$('#bTheme').title='Motyw: '+({auto:'automatyczny',light:'jasny',dark:'ciemny'})[themePref]}
+$('#bTheme').onclick=()=>{themePref=({auto:'light',light:'dark',dark:'auto'})[themePref];store.set('theme',themePref);applyTheme();sfx('click')};
+mq.addEventListener&&mq.addEventListener('change',applyTheme);applyTheme();
+
+/* ---------- dźwięk (WebAudio, bez plików) ---------- */
+let ctx=null,master=null,musicGain=null,musicTimer=null,musicOn=store.get('music',false),sfxOn=store.get('sfx',true),vol=store.get('vol',40);
+function ensureCtx(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();master.gain.value=1;master.connect(ctx.destination);musicGain=ctx.createGain();musicGain.gain.value=0;musicGain.connect(master);return ctx}
+function tone(f,d,type,v,when,dest,slide){const c=ensureCtx();if(!c)return;const t=(when||c.currentTime),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,d/3));g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(dest||master);o.start(t);o.stop(t+d+.05)}
+function sfx(n){if(!sfxOn)return;const c=ensureCtx();if(!c)return;if(c.state==='suspended')c.resume();const t=c.currentTime;
+  if(n==='click')tone(520,.08,'triangle',.12,t);
+  else if(n==='good'){tone(523,.14,'sine',.2,t);tone(659,.14,'sine',.2,t+.1);tone(784,.25,'sine',.2,t+.2)}
+  else if(n==='mid'){tone(440,.18,'sine',.17,t);tone(494,.2,'sine',.15,t+.12)}
+  else if(n==='bad'){tone(300,.3,'sawtooth',.08,t,null,180)}
+  else if(n==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,.3,'triangle',.2,t+i*.13))}}
+const NOTES=[220,246.94,261.63,329.63,392,440,523.25];
+const CHORDS=[[220,261.63,329.63],[174.61,220,261.63],[196,246.94,293.66],[164.81,207.65,246.94]];
+let step=0;
+function musicTick(){const c=ctx;if(!c||c.state!=='running')return;const t=c.currentTime;
+  if(step%4===0){const ch=CHORDS[(step/4)%CHORDS.length];ch.forEach(f=>tone(f/2,5.6,'sine',.05,t,musicGain))}
+  tone(NOTES[Math.floor(Math.random()*NOTES.length)]*(Math.random()<.3?2:1),1.8,'triangle',.05,t+.05,musicGain);
+  step++}
+function setMusic(on){musicOn=on;store.set('music',on);$('#bMusic').setAttribute('aria-pressed',on);const c=ensureCtx();if(!c)return;
+  if(on){c.resume&&c.resume();musicGain.gain.cancelScheduledValues(c.currentTime);musicGain.gain.linearRampToValueAtTime(vol/100*.9,c.currentTime+1.2);clearInterval(musicTimer);musicTick();musicTimer=setInterval(musicTick,2400)}
+  else{musicGain.gain.linearRampToValueAtTime(0,c.currentTime+.6);clearInterval(musicTimer);musicTimer=null}}
+$('#bMusic').onclick=()=>{setMusic(!musicOn);sfx('click')};
+$('#bSfx').onclick=()=>{sfxOn=!sfxOn;store.set('sfx',sfxOn);$('#bSfx').setAttribute('aria-pressed',sfxOn);if(sfxOn)sfx('click')};
+$('#vol').value=vol;$('#vol').oninput=e=>{vol=+e.target.value;store.set('vol',vol);if(ctx&&musicOn)musicGain.gain.linearRampToValueAtTime(vol/100*.9,ctx.currentTime+.1)};
+$('#bMusic').setAttribute('aria-pressed',musicOn);$('#bSfx').setAttribute('aria-pressed',sfxOn);
+// przeglądarki wymagają gestu użytkownika – zapisana preferencja muzyki startuje po pierwszym dotknięciu
+let unlocked=false;function unlock(){if(unlocked)return;unlocked=true;if(musicOn)setMusic(true)}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,unlock,{once:false,passive:true}));
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else if(musicOn||sfxOn)ctx.resume()});
+
+/* ---------- zakładki ---------- */
+const TABS=[['game','🎮 Gra'],['help','💙 Wsparcie psychiczne'],['dev','📚 Rozwój i dofinansowania'],['tests','🧩 Testy'],['about','ℹ️ O grze']];
+const tabsEl=$('#tabs');
+TABS.forEach(([id,l])=>{const b=document.createElement('button');b.role='tab';b.textContent=l;b.id='tab-'+id;b.setAttribute('aria-selected',id==='game');b.onclick=()=>showTab(id);tabsEl.appendChild(b)});
+function showTab(id){TABS.forEach(([i])=>{$('#t-'+i).hidden=i!==id;$('#tab-'+i).setAttribute('aria-selected',i===id)});sfx('click');window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- dane gry ---------- */
+const STAT=[['e','⚡ Energia'],['w','🪞 Wizerunek'],['r','🤝 Relacje'],['k','🎓 Kompetencje']];
+const PROFILES=[
+ {id:'ogolny',n:'Chcę się rozwijać',d:'Ogólna ścieżka: praca, kontakty, rodzina.',s:{e:50,w:50,r:50,k:50}},
+ {id:'wypalenie',n:'Jestem przepracowany/a',d:'Start z niższą energią – uczysz się granic i regeneracji.',s:{e:35,w:50,r:50,k:50}},
+ {id:'praca',n:'Szukam pracy',d:'CV, rozmowy, motywacja po odmowach, darmowe szkolenia.',s:{e:45,w:45,r:50,k:45}},
+ {id:'rodzina',n:'Chcę poprawić relacje',d:'Rozmowy w rodzinie i z bliskimi, asertywność, słuchanie.',s:{e:50,w:50,r:40,k:50}}];
+// f = [energia, wizerunek, relacje, kompetencje]; q: 2=najlepsza, 1=średnia, 0=słaba
+const SC=[
+{tg:['all'],c:'Relacje w pracy',t:'Nowa osoba na przerwie',x:'Do zespołu dołączyła nowa osoba. Siedzi sama z kawą i patrzy w telefon.',o:[
+ {t:'Podchodzę, przedstawiam się i pytam, jak minął jej pierwszy tydzień.',f:[-2,4,10,1],q:2,y:'Proste, otwarte pytanie o doświadczenie drugiej osoby buduje zaufanie szybciej niż rozmowa „o wszystkim i o niczym”. Pierwszy krok zwykle robi mniej osób, niż się wydaje – dlatego jest zauważany.'},
+ {t:'Uśmiecham się z daleka i liczę, że ktoś inny zagadnie.',f:[0,0,2,0],q:1,y:'Uśmiech jest miły, ale bez słów rzadko zaczyna relację. Mała odwaga z Twojej strony zrobiłaby różnicę.'},
+ {t:'Wolę odpocząć od ludzi – sprawdzam wiadomości.',f:[3,-2,-4,0],q:0,y:'Odpoczynek jest potrzebny, jeśli jesteś zmęczony/a, ale to ma być świadomy wybór, a nie unikanie. Jeśli to Twój zwykły schemat, relacje będą słabnąć.'}]},
+{tg:['all'],c:'Komunikacja',t:'Krytyczny mail',x:'Szef napisał, że raport wymaga poprawek i „nie spełnia oczekiwań”. Czujesz złość.',o:[
+ {t:'Odczekuję chwilę, potem odpisuję rzeczowo i pytam o konkretne oczekiwania.',f:[-2,6,5,6],q:2,y:'Przerwa pozwala emocjom opaść. Pytanie o konkrety zamienia ocenę w listę zadań i pokazuje dojrzałość zawodową.'},
+ {t:'Od razu odpisuję, że to niesprawiedliwe.',f:[-6,-6,-6,0],q:0,y:'Odpowiedź „na gorąco” często pogarsza sytuację. Ocena „niesprawiedliwe” bez konkretów trudno się broni.'},
+ {t:'Nie odpisuję i poprawiam raport po cichu.',f:[-5,-1,-2,3],q:1,y:'Poprawisz treść, ale stracisz okazję, by zrozumieć oczekiwania. Krótka wiadomość z potwierdzeniem terminu bardzo pomaga.'}]},
+{tg:['wypalenie','all'],c:'Motywacja',t:'Brak siły po pracy',x:'Wracasz do domu wyczerpany/a. Masz w planach naukę, ale kanapa wygrywa.',o:[
+ {t:'Ustawiam minimum: 10 minut nauki, potem wolno mi przestać.',f:[1,1,0,6],q:2,y:'Bardzo małe kroki obniżają próg startu. Często po rozpoczęciu łatwiej kontynuować, a jeśli nie – i tak zrobiłeś/aś krok do przodu.'},
+ {t:'Zmuszam się do 2 godzin nauki, żeby nadrobić zaległości.',f:[-10,0,-3,5],q:0,y:'Nadmierne wymagania przy zmęczeniu zwykle kończą się porzuceniem planu. Przeciążenie to nie jest dobra strategia na długą metę.'},
+ {t:'Odpuszczam dziś bez planu na jutro.',f:[5,0,0,-3],q:1,y:'Odpoczynek jest ok, ale warto zapisać kiedy wrócisz do planu, żeby jedno „dziś nie” nie zamieniło się w „nigdy”.'}]},
+{tg:['praca','all'],c:'Rozmowa kwalifikacyjna',t:'Pytanie o słabe strony',x:'Rekruter pyta: „Jaka jest Pana/Pani największa słabość?”',o:[
+ {t:'Podaję realną, niekrytyczną słabość i opisuję, jak nad nią pracuję.',f:[-2,8,2,5],q:2,y:'Szczerość plus plan rozwoju pokazuje samoświadomość. Rekruterzy cenią konkret, a nie wyuczone formułki.'},
+ {t:'Mówię, że jestem zbyt dużym perfekcjonistą.',f:[0,-3,0,0],q:1,y:'To popularny, schematyczny „typowy” odpowiedź. Lepiej wypada przykład z Twojego doświadczenia.'},
+ {t:'Mówię, że nie mam słabych stron.',f:[0,-8,-3,-2],q:0,y:'Brak refleksji nad sobą zwykle wygląda gorzej niż uczciwa odpowiedź.'}]},
+{tg:['praca','all'],c:'CV',t:'Luka w CV',x:'W Twoim CV jest półroczna przerwa w pracy. Jak ją potraktujesz?',o:[
+ {t:'Piszę krótko i prawdziwie, co wtedy robiłem/am (np. nauka, opieka, projekty).',f:[1,7,1,4],q:2,y:'Przerwy w zatrudnieniu bywają normalne. Krótkie, prawdziwe wyjaśnienie zamiast ukrywania buduje wiarygodność. Nigdy nie wpisuj nieprawdy.'},
+ {t:'Zmieniam daty, żeby luka zniknęła.',f:[-3,-9,-2,0],q:0,y:'Nieprawdziwe informacje w CV mogą wyjść na jaw i zniszczyć zaufanie. To zła droga.'},
+ {t:'Zostawiam bez komentarza i mam nadzieję, że nikt nie zapyta.',f:[-2,-2,0,0],q:1,y:'Zwykle ktoś zapyta. Warto mieć gotową, spokojną odpowiedź.'}]},
+{tg:['all'],c:'Networking',t:'Wydarzenie branżowe',x:'Jesteś na spotkaniu branżowym. Nikogo nie znasz, a wokół są grupki rozmawiających osób.',o:[
+ {t:'Podchodzę do osoby stojącej samotnie i pytam, co ją tu sprowadziło.',f:[-3,4,9,3],q:2,y:'Osoby stojące samotnie często chętnie zaczną rozmowę. Pytanie otwarte działa lepiej niż „co robisz zawodowo?”.'},
+ {t:'Zostaję przy stole z przekąskami.',f:[2,-2,-3,0],q:0,y:'Bezpiecznie, ale bez kontaktów to wydarzenie traci sens. Ustal sobie cel: porozmawiam z dwiema osobami.'},
+ {t:'Rozdaję wizytówki wszystkim bez rozmowy.',f:[-4,-3,-2,0],q:1,y:'Kontakt buduje się rozmową i późniejszym kontaktem, a nie liczbą rozdanych kartoników.'}]},
+{tg:['rodzina','all'],c:'Rodzina',t:'Kłótnia o obowiązki',x:'W domu znów wybuchła kłótnia o to, kto robi zakupy i sprzątanie.',o:[
+ {t:'Proponuję spokojną rozmowę: opisuję, co czuję, i szukamy podziału obowiązków.',f:[-3,3,10,2],q:2,y:'Mówienie o swoich potrzebach („czuję się przeciążony/a”) zamiast oskarżeń („zawsze ty...”) zmniejsza obronność rozmówcy.'},
+ {t:'Mówię, że tym razem nic nie zrobię, niech inni się domyślą.',f:[-2,-2,-6,0],q:0,y:'Bierny opór nie rozwiązuje problemu, a napięcie narasta. Jasna prośba jest skuteczniejsza.'},
+ {t:'Biorę wszystko na siebie, żeby uniknąć konfliktu.',f:[-8,0,-1,0],q:1,y:'Chwilowy spokój kosztem Twojej energii. Na dłuższą metę prowadzi do żalu i przeciążenia.'}]},
+{tg:['all'],c:'Wizerunek',t:'Profil w mediach społecznościowych',x:'Rekruter lub potencjalny klient może zajrzeć na Twój publiczny profil.',o:[
+ {t:'Przeglądam ustawienia prywatności, aktualizuję opis i usuwam to, co może zaszkodzić.',f:[-1,9,1,2],q:2,y:'Spójny, świadomy wizerunek w sieci to część marki osobistej. Ustawienia prywatności to prosty pierwszy krok.'},
+ {t:'Zostawiam bez zmian. Przecież mam prawo do wszystkiego.',f:[0,-4,0,0],q:0,y:'Masz prawo, ale pracodawcy często sprawdzają profile publiczne. Warto zdecydować, co chcesz pokazywać.'},
+ {t:'Zakładam fikcyjne konto i udaję kogoś innego.',f:[-3,-8,-3,-1],q:0,y:'Nieprawdziwe wizerunki trudno utrzymać i szybko tracą wiarygodność.'}]},
+{tg:['all'],c:'Wsparcie',t:'Czujesz się przytłoczony/a',x:'Od kilku tygodni coraz trudniej Ci się skupić i cieszyć rzeczami, które kiedyś sprawiały radość.',o:[
+ {t:'Rozmawiam z zaufaną osobą i sprawdzam, gdzie mogę uzyskać profesjonalne wsparcie.',f:[6,2,6,1],q:2,y:'Szukanie pomocy to oznaka siły, nie słabości. Jeśli trudności trwają, warto porozmawiać z lekarzem lub psychologiem. Zakładka „Wsparcie psychiczne” zawiera numery telefonów.'},
+ {t:'Zaciskam zęby i milczę. Nikogo nie chcę obciążać.',f:[-8,-1,-6,-2],q:0,y:'Izolacja zwykle pogłębia trudności. Większość ludzi chce pomóc, jeśli ich o to poprosisz.'},
+ {t:'Wypełniam sobie każdą wolną chwilę, żeby nie myśleć.',f:[-6,0,-2,0],q:1,y:'Aktywność pomaga, ale ucieczka w zajęcia nie zastąpi odpoczynku i rozmowy.'}]},
+{tg:['wypalenie','all'],c:'Granice',t:'Kolejne zadanie na „na wczoraj”',x:'Przełożony prosi Cię o dodatkowe zadanie, choć już pracujesz po godzinach.',o:[
+ {t:'Pokazuję listę obecnych zadań i pytam, co ma priorytet, a co może poczekać.',f:[5,7,2,4],q:2,y:'Asertywność to nie odmowa za wszelką cenę, tylko jasna informacja o możliwościach i wspólne ustalenie priorytetów.'},
+ {t:'Zgadzam się. Nie chcę wyjść na leniwego.',f:[-10,1,-1,1],q:0,y:'Ciągłe „tak” przy przeciążeniu prowadzi do wyczerpania i błędów. To najkrótsza droga do wypalenia.'},
+ {t:'Odmawiam krótko i wychodzę.',f:[2,-5,-5,0],q:1,y:'Granice są ok, ale sposób komunikacji ma znaczenie. Wyjaśnienie i alternatywa zwykle są lepiej przyjmowane.'}]},
+{tg:['all'],c:'Wystąpienia',t:'Prezentacja przed zespołem',x:'Za chwilę prezentujesz projekt. Serce Ci bije szybciej, a dłonie są zimne.',o:[
+ {t:'Biorę kilka wolnych oddechów, przypominam sobie główną myśl i zaczynam spokojnie.',f:[1,6,3,5],q:2,y:'Wolny oddech uspokaja ciało, a jedna kluczowa myśl ułatwia strukturę wypowiedzi. Stres to naturalna reakcja, nie dowód, że coś idzie źle.'},
+ {t:'Mówię szybko, żeby mieć to już za sobą.',f:[-3,-3,-2,0],q:0,y:'Tempo zdradza napięcie, a słuchacze mają trudność w zrozumieniu treści. Zwolnienie robi ogromną różnicę.'},
+ {t:'Czytam slajdy słowo w słowo.',f:[-1,-4,-2,0],q:1,y:'To bezpieczne, ale mało angażujące. Lepsze są notatki w punktach i kontakt wzrokowy.'}]},
+{tg:['praca','all'],c:'Motywacja',t:'Dwadzieścia CV bez odpowiedzi',x:'Wysłałeś/aś wiele aplikacji i nie dostałeś/aś żadnej odpowiedzi. Zaczynasz wątpić w siebie.',o:[
+ {t:'Analizuję, co poprawić (CV, list, oferty), i korzystam z doradcy zawodowego w urzędzie pracy.',f:[2,4,3,7],q:2,y:'Brak odpowiedzi nie musi oznaczać, że coś jest z Tobą nie tak. Doradca zawodowy z urzędu pracy może pomóc ocenić dokumenty i ofertę szkoleń.'},
+ {t:'Rezygnuję na tydzień z poszukiwań i nie robię nic.',f:[3,-2,-2,-3],q:1,y:'Przerwa może pomóc, jeśli jest planowa i ma datę końca. Bez planu łatwo ugrzęznąć.'},
+ {t:'Rozsyłam to samo CV na wszystkie ogłoszenia, ile się da.',f:[-5,-3,0,-1],q:0,y:'Jakość ważniejsza od ilości. Dopasowanie CV do oferty zwykle daje lepsze efekty.'}]},
+{tg:['all'],c:'Mentoring',t:'Prośba o mentora',x:'Podziwiasz doświadczoną osobę z branży. Chciałbyś/chciałabyś się od niej uczyć.',o:[
+ {t:'Piszę krótką wiadomość: kim jestem, czego chcę się nauczyć i o jedną 20-minutową rozmowę.',f:[-1,5,8,6],q:2,y:'Konkretna, niewielka prośba jest łatwiejsza do przyjęcia niż „zostań moim mentorem”. Szanujesz czas drugiej osoby.'},
+ {t:'Pytam od razu o stały mentoring i cotygodniowe spotkania.',f:[-2,-2,-1,1],q:1,y:'Za duże zobowiązanie na początek. Zacznij od jednej rozmowy.'},
+ {t:'Nie piszę. Pewnie mnie nie zauważy.',f:[1,-1,-3,-2],q:0,y:'Najczęstsza odpowiedź na niezadane pytanie to „nie”. Co najwyżej usłyszysz odmowę.'}]},
+{tg:['all'],c:'Samoocena',t:'Po porażce',x:'Projekt, w który włożyłeś/aś dużo pracy, nie wypalił.',o:[
+ {t:'Zapisuję, czego się nauczyłem/am, i pytam kogoś o feedback.',f:[2,3,4,8],q:2,y:'Traktowanie porażki jako informacji, a nie wyroku, pozwala się rozwijać. Feedback od innych ułatwia zobaczyć to, czego sam nie dostrzegasz.'},
+ {t:'Mówię sobie, że jestem do niczego.',f:[-9,-3,-3,-2],q:0,y:'Surowa samokrytyka obniża energię i chęć do działania. Pomaga raczej rzeczowe pytanie: „co dalej mogę zrobić inaczej?”.'},
+ {t:'Obwiniam innych.',f:[0,-6,-7,-2],q:0,y:'Zrzucanie winy niszczy zaufanie i nie pozwala wyciągnąć wniosków.'}]},
+{tg:['rodzina','all'],c:'Rodzina',t:'Rozmowa z bliskim',x:'Bliska osoba opowiada Ci o swoim trudnym dniu. Ty masz w głowie swoje sprawy.',o:[
+ {t:'Odkładam telefon, słucham i dopytuję, jak się z tym czuje.',f:[-1,2,10,1],q:2,y:'Aktywne słuchanie (uwaga, dopytywanie, nieprzerywanie) to jedna z najcenniejszych umiejętności w relacjach.'},
+ {t:'Od razu radzę, co powinien/powinna zrobić.',f:[0,0,1,0],q:1,y:'Rady bywają pomocne, ale często bliska osoba najpierw potrzebuje, żeby ją wysłuchać.'},
+ {t:'Słucham jednym uchem, przewijając telefon.',f:[1,-2,-7,0],q:0,y:'Rozproszona uwaga jest zauważalna i osłabia poczucie bliskości.'}]},
+{tg:['praca','all'],c:'Rozwój',t:'Darmowe szkolenie',x:'Dowiadujesz się, że można skorzystać ze szkoleń finansowanych z funduszy publicznych lub unijnych.',o:[
+ {t:'Sprawdzam ofertę w Bazie Usług Rozwojowych i pytam urząd pracy o dostępne formy wsparcia.',f:[1,2,2,9],q:2,y:'BUR to ogólnodostępna baza usług z dofinansowaniem. Warunki zależą od konkretnego naboru i Twojej sytuacji, więc warto sprawdzić je u operatora lub w urzędzie pracy.'},
+ {t:'Zakładam, że to nie dla mnie.',f:[0,0,0,-3],q:0,y:'Nie wiesz, dopóki nie sprawdzisz. Pytanie nic nie kosztuje.'},
+ {t:'Zapisuję się na pierwszy kurs z brzegu, bez sprawdzania.',f:[-2,0,0,2],q:1,y:'Warto dopasować szkolenie do celu zawodowego i sprawdzić, kto je prowadzi.'}]},
+{tg:['all'],c:'Regeneracja',t:'Praca po godzinach',x:'Wieczorem dostajesz powiadomienie z pracy. Nic pilnego, ale kusi, żeby odpowiedzieć.',o:[
+ {t:'Odpowiadam rano w godzinach pracy.',f:[6,2,2,0],q:2,y:'Wyraźna granica między pracą a odpoczynkiem chroni energię i, paradoksalnie, poprawia efektywność.'},
+ {t:'Odpowiadam od razu. Zawsze.',f:[-6,2,0,0],q:0,y:'Stała dostępność kosztuje Cię regenerację. Inni szybko przyzwyczajają się do tego, że odpowiadasz o każdej porze.'},
+ {t:'Odpowiadam, a potem długo nie mogę zasnąć.',f:[-8,0,0,0],q:0,y:'Praca tuż przed snem często utrudnia zasypianie.'}]}
+];
+const MAXR=8;
+
+/* ---------- logika gry ---------- */
+const G=$('#t-game');let S={},best=store.get('best',0);
+function el(h){const d=document.createElement('div');d.innerHTML=h;return d.firstElementChild}
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function statsHtml(){return '<div class="stats" aria-label="Twoje statystyki">'+STAT.map(([k,l],i)=>'<div class="st"><div class="lb"><span>'+l+'</span><b id="v'+k+'">'+Math.round(S.s[k])+'</b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(S.s[k])+'" aria-label="'+l+'"><i id="b'+k+'" style="width:'+S.s[k]+'%"></i></div></div>').join('')+'</div>'}
+function updStats(){STAT.forEach(([k])=>{$('#v'+k).textContent=Math.round(S.s[k]);$('#b'+k).style.width=S.s[k]+'%';$('#b'+k).parentNode.setAttribute('aria-valuenow',Math.round(S.s[k]))})}
+function home(){
+ G.innerHTML='';
+ G.appendChild(el('<div class="card"><h2>Zbuduj dobre nawyki, kontakty i wizerunek</h2><p>Przejdź '+MAXR+' codziennych sytuacji – w pracy, w domu i w poszukiwaniu pracy. Wybieraj reakcje, patrz, jak zmieniają się Twoje statystyki, i czytaj krótkie wyjaśnienia.</p><p class="mut small">Nie ma jednej „idealnej” odpowiedzi dla każdego. Gra pokazuje ogólne zasady komunikacji i dbania o siebie. Najlepszy wynik: <b>'+best+'</b>/100.</p></div>'));
+ const c=el('<div class="card"><h3>Wybierz ścieżkę</h3><div id="pl"></div></div>');
+ PROFILES.forEach(p=>{const b=document.createElement('button');b.className='opt';b.innerHTML='<b>'+p.n+'</b><br><span class="mut small">'+p.d+'</span>';b.onclick=()=>{unlock();sfx('click');start(p)};c.querySelector('#pl').appendChild(b)});
+ G.appendChild(c);
+ G.appendChild(breath());
+}
+function breath(){
+ const c=el('<div class="card"><h3>🌬️ Minuta oddechu</h3><p class="small mut">Proste ćwiczenie relaksacyjne (nie zastępuje terapii). Wdech 4 s, wydech 6 s. Powtórz kilka razy.</p><div class="circle" id="circ" aria-live="polite">Start</div><button class="btn sec" id="bb">Rozpocznij</button></div>');
+ let run=false,iv=null;const circ=c.querySelector('#circ'),bb=c.querySelector('#bb');
+ bb.onclick=()=>{sfx('click');if(run){run=false;clearInterval(iv);circ.style.transform='scale(1)';circ.textContent='Start';bb.textContent='Rozpocznij';return}
+  run=true;bb.textContent='Zatrzymaj';let inh=true;const cyc=()=>{if(inh){circ.textContent='Wdech';circ.style.transition='transform 4s ease-in-out';circ.style.transform='scale(1.35)'}else{circ.textContent='Wydech';circ.style.transition='transform 6s ease-in-out';circ.style.transform='scale(1)'}inh=!inh};cyc();
+  (function loop(){iv=setTimeout(()=>{if(!run)return;cyc();loop()},inh?6000:4000)})()};
+ return c}
+function start(p){
+ const pool=SC.filter(x=>x.tg.includes('all')||x.tg.includes(p.id));
+ const pri=pool.filter(x=>x.tg.includes(p.id)).sort(()=>Math.random()-.5);
+ const rest=pool.filter(x=>!x.tg.includes(p.id)).sort(()=>Math.random()-.5);
+ S={p:p,s:Object.assign({},p.s),i:0,list:pri.slice(0,4).concat(rest).slice(0,MAXR).sort(()=>Math.random()-.5),good:0,warned:false};
+ scene()}
+function scene(){
+ const sc=S.list[S.i];G.innerHTML='';
+ const card=el('<div class="card">'+statsHtml()+'<span class="tag">'+sc.c+' · runda '+(S.i+1)+'/'+S.list.length+'</span><h2>'+sc.t+'</h2><p>'+sc.x+'</p><div id="os"></div><div id="fb" aria-live="polite"></div></div>');
+ const os=card.querySelector('#os');
+ sc.o.slice().sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o.t;b.onclick=()=>choose(o,b,card);os.appendChild(b)});
+ G.appendChild(card);card.scrollIntoView({behavior:'smooth',block:'start'})}
+function choose(o,btn,card){
+ card.querySelectorAll('.opt').forEach(b=>b.disabled=true);btn.classList.add('pick');
+ const k=['e','w','r','k'];k.forEach((key,i)=>S.s[key]=clamp(S.s[key]+o.f[i]));updStats();
+ if(o.q===2)S.good++;
+ sfx(o.q===2?'good':(o.q===1?'mid':'bad'));
+ const cls=o.q===2?'good':(o.q===1?'mid':'bad'),ttl=o.q===2?'✅ Dobry wybór':(o.q===1?'🟡 Może być lepiej':'⚠️ Warto to przemyśleć');
+ const fb=el('<div class="fb '+cls+'"><b>'+ttl+'</b><p>'+o.y+'</p><p class="small mut">Zmiany: '+STAT.map(([kk,l],i)=>o.f[i]?l.split(' ')[1]+' '+(o.f[i]>0?'+':'')+o.f[i]:'').filter(Boolean).join(' · ')+'</p></div>');
+ card.querySelector('#fb').appendChild(fb);
+ if(S.s.e<=15&&!S.warned){S.warned=true;card.querySelector('#fb').appendChild(el('<div class="alert"><b>Twoja energia jest bardzo niska.</b><p>W prawdziwym życiu to sygnał, żeby zadbać o siebie. Jeśli jest Ci naprawdę ciężko, porozmawiaj z bliską osobą lub skorzystaj z pomocy: zakładka „Wsparcie psychiczne” zawiera bezpłatne numery. W bezpośrednim zagrożeniu życia dzwoń pod 112.</p></div>'))}
+ const nx=document.createElement('button');nx.className='btn';nx.textContent=S.i+1<S.list.length?'Dalej →':'Zobacz wynik';nx.onclick=()=>{sfx('click');S.i++;S.i<S.list.length?scene():finish()};
+ card.appendChild(nx);nx.focus({preventScroll:true});nx.scrollIntoView({behavior:'smooth',block:'nearest'})}
+function finish(){
+ const s=S.s,score=Math.round((s.e+s.w+s.r+s.k)/4);if(score>best){best=score;store.set('best',best)}
+ sfx('win');
+ const low=STAT.slice().sort((a,b)=>s[a[0]]-s[b[0]])[0];
+ const tips={e:['Zadbaj o regenerację: sen, przerwy, granice w pracy. Jeśli jesteś długo przeciążony/a, zajrzyj do zakładki „Wsparcie psychiczne”.','help'],w:['Przejrzyj swój profil zawodowy i prywatny, spójność wizerunku buduje zaufanie.','dev'],r:['Zacznij od małego kroku: jedna rozmowa, jedno pytanie, jedna wiadomość do bliskiej osoby.','help'],k:['Sprawdź darmowe lub dofinansowane szkolenia w zakładce „Rozwój i dofinansowania”.','dev']}[low[0]];
+ G.innerHTML='';
+ const c=el('<div class="card">'+statsHtml()+'<h2>Twój wynik: '+score+'/100</h2><p>Dobre wybory: <b>'+S.good+'</b> z '+S.list.length+'. Najlepszy wynik: <b>'+best+'</b>.</p><p>Najsłabszy obszar: <b>'+low[1]+'</b>. '+tips[0]+'</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="again">Zagraj ponownie</button><button class="btn sec" id="go">Przejdź do zasobów</button></div><p class="small mut">To uproszczona gra. Wynik nie jest oceną Twojej osoby ani diagnozą.</p></div>');
+ G.appendChild(c);c.querySelector('#again').onclick=()=>{sfx('click');home()};c.querySelector('#go').onclick=()=>showTab(tips[1])}
+
+/* ---------- zasoby (tylko źródła potwierdzone w wyszukiwaniu 10.12.2026) ---------- */
+function resCard(r){return '<div class="res"><h3>'+r.n+'</h3><p class="small">'+r.d+'</p><p>'+(r.tel?'<a href="tel:'+r.tel+'">📞 Zadzwoń</a> ':'')+(r.url?' <a href="'+r.url+'" target="_blank" rel="noopener">🔗 Strona</a>':'')+'</p></div>'}
+const HELP=[
+ {n:'116 123: dla dorosłych w kryzysie emocjonalnym',d:'Bezpłatna, anonimowa poradnia prowadzona przez Niebieską Linię Instytutu Psychologii Zdrowia PTP; możliwy też kontakt online (116sos.pl). Godziny: nowsze komunikaty Ministerstwa Cyfryzacji mówią o dostępności całodobowej, starsze materiały podawały 14:00–22:00. Sprawdź aktualne informacje na stronie.',tel:'116123',url:'https://116sos.pl'},
+ {n:'800 70 2222: Centrum Wsparcia dla osób dorosłych w kryzysie psychicznym',d:'Całodobowe, bezpłatne wsparcie psychologa (źródła: m.in. gov.pl, samorządy).',tel:'800702222',url:'https://centrumwsparcia.pl'},
+ {n:'116 111: telefon zaufania dla dzieci i młodzieży',d:'Prowadzi Fundacja Dajemy Dzieciom Siłę; bezpłatny, całodobowy.',tel:'116111',url:'https://fdds.pl'},
+ {n:'800 121 212: Dziecięcy Telefon Zaufania Rzecznika Praw Dziecka',d:'Bezpłatny, całodobowy.',tel:'800121212'},
+ {n:'800 120 002: „Niebieska Linia” (przemoc w rodzinie)',d:'Ogólnopolski telefon dla osób doświadczających przemocy w rodzinie.',tel:'800120002',url:'https://www.niebieskalinia.pl'},
+ {n:'22 635 09 54: telefon zaufania dla osób starszych',d:'Według komunikatu policji: poniedziałek, środa, czwartek 17:00–20:00. Godziny mogły się zmienić, sprawdź przed połączeniem.',tel:'226350954'},
+ {n:'Bezpłatna poradnia zdrowia psychicznego online',d:'Wskazana w materiale informacyjnym na gov.pl.',url:'https://poradniaonline.org/'},
+ {n:'112: zagrożenie życia lub zdrowia',d:'Jeśli Ty lub ktoś bliski jest w bezpośrednim niebezpieczeństwie.',tel:'112'}];
+$('#t-help').innerHTML='<div class="card"><h2>💙 Wsparcie psychiczne</h2><p>Jeśli czujesz się przytłoczony/a, nie musisz radzić sobie sam/a. Poniższe numery to bezpłatne, anonimowe formy wsparcia. W razie bezpośredniego zagrożenia życia dzwoń pod <a href="tel:112">112</a>.</p><div class="warnbox small"><b>Czego tu brakuje:</b> nie zweryfikowałem żadnych forów dyskusyjnych ani grup wsparcia jako źródeł oficjalnych i sprawdzonych, więc ich nie polecam. Szukaj grup wsparcia przez lekarza rodzinnego, poradnię zdrowia psychicznego lub lokalny ośrodek pomocy społecznej.</div></div><div class="grid two">'+HELP.map(resCard).join('')+'</div>';
+
+const DEV=[
+ {n:'Baza Usług Rozwojowych (BUR), PARP',d:'Ogólnodostępny, bezpłatny serwis ze szkoleniami i doradztwem z dofinansowaniem. W każdym województwie działają operatorzy środków; oferty znajdziesz w sekcji „Dofinansowanie – Regionalne programy”. Poziom dofinansowania zależy od konkretnego naboru (w niektórych projektach nawet do 95–100%).',url:'https://uslugirozwojowe.parp.gov.pl'},
+ {n:'Aktualne nabory na dofinansowanie usług rozwojowych (PARP)',d:'Zestawienie trwających i nadchodzących naborów, opublikowane 29.10.2026. Sprawdź, czy nie ma nowszej aktualizacji.',url:'https://www.parp.gov.pl/component/content/article/91438:zdazyc-przed-nowym-rokiem---zyskaj-dofinansowanie-do-swojego-rozwoju-aktualizacja'},
+ {n:'Broszura PARP: Szkolenia, kursy, kwalifikacje z FERS',d:'Wyjaśnia, czym są Fundusze Europejskie dla Rozwoju Społecznego i jak korzystać z BUR.',url:'https://serwis-uslugirozwojowe.parp.gov.pl/storage/publications/pdf/FERS-broszura_7.pdf'},
+ {n:'Powiatowy urząd pracy: praca.gov.pl',d:'Szkolenia dla osób bezrobotnych, skierowanie i stypendium w trakcie szkolenia, doradztwo zawodowe. Dla osób bezrobotnych do 30. roku życia są też bony (szkoleniowy, stażowy, zatrudnieniowy, na zasiedlenie); przyznawane są według możliwości budżetowych urzędu i okresowo, zgodnie z regulaminem danego urzędu. Od 1 stycznia 2026 szkolenia finansowane z Funduszu Pracy lub KFS mogą realizować podmioty wpisane do BUR.',url:'https://www.praca.gov.pl'},
+ {n:'Publiczne służby zatrudnienia: psz.praca.gov.pl',d:'Informacje o formach pomocy dla bezrobotnych i poszukujących pracy, w tym o szkoleniach i bonach szkoleniowych.',url:'https://psz.praca.gov.pl'},
+ {n:'Zielona Linia: szkolenia i bon na kształcenie ustawiczne',d:'Serwis rządowy z informacjami m.in. o szkoleniach dla osób bezrobotnych i bonie na kształcenie ustawiczne.',url:'https://zielonalinia.gov.pl/Szkolenia-dla-osob-bezrobotnych-32369/'}];
+$('#t-dev').innerHTML='<div class="card"><h2>📚 Rozwój i dofinansowania</h2><p>Źródła o szkoleniach i wsparciu finansowym: państwowe lub publiczne. Zasady i terminy naborów się zmieniają, więc zawsze sprawdź aktualne warunki.</p><div class="warnbox small"><b>Czego tu brakuje:</b> nie znalazłem w tej sesji zweryfikowanych, konkretnych darmowych publikacji ani wykładów ministerstw na temat wizerunku, komunikacji czy relacji, więc ich nie podaję. Nie podaję też kwot dofinansowań ani terminów, bo zależą od konkretnego naboru i Twojej sytuacji.</div></div><div class="grid two">'+DEV.map(resCard).join('')+'</div>';
+
+const TESTS=[
+ {n:'IPIP-NEO (Big Five)',d:'Bezpłatny kwestionariusz oparty na publicznie dostępnej puli itemów IPIP.',url:'https://ipip.ori.org'},
+ {n:'VIA Character Strengths Survey',d:'Bezpłatna ankieta mocnych stron charakteru (VIA Institute on Character).',url:'https://www.viacharacter.org'},
+ {n:'O*NET Interest Profiler / My Next Move',d:'Profil zainteresowań zawodowych (amerykański Departament Pracy). Treść anglojęzyczna i dotyczy rynku USA.',url:'https://www.mynextmove.org/explore/ip'},
+ {n:'Barometr Zawodów',d:'Prognozy zapotrzebowania na zawody w Polsce (źródło publiczne).',url:'https://barometrzawodow.pl'}];
+$('#t-tests').innerHTML='<div class="card"><h2>🧩 Testy i narzędzia</h2><div class="warnbox"><b>Ważne:</b> te strony <b>nie zostały zweryfikowane w tej sesji</b> – podaję je z mojej wiedzy ogólnej, więc przed użyciem sprawdź, czy działają i kto je prowadzi. Wyniki testów online mają charakter orientacyjny i nie są diagnozą. Wyniki dotyczące zdrowia psychicznego należy omawiać z psychologiem lub lekarzem. Nie znalazłem zweryfikowanych polskich, darmowych testów psychologicznych z oficjalnych źródeł.</div></div><div class="grid two">'+TESTS.map(resCard).join('')+'</div>';
+
+$('#t-about').innerHTML='<div class="card"><h2>ℹ️ O grze</h2><p>„Droga do formy” to gra edukacyjna o kreowaniu wizerunku, motywacji, komunikacji i dbaniu o siebie.</p><h3>Ważne informacje</h3><ul><li>Scenariusze są uproszczone i opierają się na ogólnie przyjętych zasadach komunikacji i dbania o siebie; nie cytują konkretnych badań.</li><li>Gra nie jest poradą medyczną, psychologiczną, prawną ani finansową.</li><li>Dane kontaktowe i zasady dofinansowań mogą się zmieniać. Zawsze sprawdź aktualne informacje na stronach instytucji.</li><li>Muzyka i efekty są generowane w przeglądarce; nie są pobierane żadne pliki audio. Ustawienia i najlepszy wynik zapisują się lokalnie na Twoim urządzeniu.</li></ul><h3>Autor</h3><p><a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener" style="color:var(--ac);font-weight:600">Damian Kita</a></p></div>';
+
+home();
+})();
+</script>
+</body>
+</html>
